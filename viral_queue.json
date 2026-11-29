@@ -1,6 +1,6 @@
 {
   "total_items": 87,
-  "ready_items": 78,
+  "ready_items": 77,
   "single_shorts_count": 20,
   "split_parts_count": 67,
   "items": [
@@ -200,7 +200,17 @@
       "format": "Split Part 1 & Part 2 (>60s)",
       "file_path": "/home/samirkhadka/moodlyvines/Df43f2YCWd5.mp4",
       "instagram_url": "https://www.instagram.com/reel/Df43f2YCWd5/",
-      "status": "queued_ready_to_remix"
+      "status": "in_progress",
+      "total_parts": 3,
+      "last_uploaded_at": "2026-11-29T18:35:32.930152+00:00",
+      "part1": {
+        "youtube": "https://youtube.com/shorts/8ewsvgkeyDw",
+        "rumble": null,
+        "published_at": "2026-11-29T18:35:32.930152+00:00",
+        "scheduled_for": "2026-11-30T16:25:00Z",
+        "duration_s": 46.3
+      },
+      "next_part": 2
     },
     {
       "account": "moodlyvines",
@@ -1128,5 +1138,5 @@
     }
   ],
   "published_items": 7,
-  "in_progress_items": 0
+  "in_progress_items": 1
 }
