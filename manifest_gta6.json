@@ -1106,10 +1106,10 @@
       "video_id": "Df4vFGwo_LV",
       "url": "https://www.instagram.com/reel/Df4vFGwo_LV/",
       "scheduled_time": "2026-12-09 15:30 UTC",
-      "status": "queued",
-      "youtube_id": null,
-      "published_url": null,
-      "published_at": null
+      "status": "published",
+      "youtube_id": "ACKBs4wpwwo",
+      "published_url": "https://youtube.com/shorts/ACKBs4wpwwo",
+      "published_at": "2026-11-29T17:51:36.221337+00:00"
     },
     {
       "day": 42,
