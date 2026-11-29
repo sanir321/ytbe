@@ -619,7 +619,10 @@
         "gloowall"
       ],
       "scheduled_time": "2026-12-01 06:30 UTC",
-      "status": "queued"
+      "status": "published",
+      "youtube_id": "YpzIZlUit1E",
+      "published_url": "https://youtube.com/shorts/YpzIZlUit1E",
+      "published_at": "2026-11-29T15:46:34.969864+00:00"
     },
     {
       "day": 22,
