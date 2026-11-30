@@ -81,15 +81,21 @@ jobs:
           CMD="python publish.py"
           
           if [ "${{ github.event_name }}" = "schedule" ]; then
-            # Cloud Booster only: boost existing catalog without uploading extra videos
-            CMD="python publish.py --day boost-only --boost-count 200"
+            HOUR=$(date -u +%H)
+            if [ "$HOUR" -ge 17 ] || [ "$HOUR" -le 2 ]; then
+              echo "Evening slot: Publishing next queued video to YouTube..."
+              CMD="python publish.py --day auto --platform youtube"
+            else
+              echo "Morning slot: Running boost..."
+              CMD="python publish.py --day boost-only --boost-count 200"
+            fi
           elif [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
             CMD="$CMD --day ${{ inputs.day }} --platform ${{ inputs.platform }} --privacy ${{ inputs.privacy }} --boost-count ${{ inputs.boost_count }}"
             if [ "${{ inputs.dry_run }}" = "true" ]; then
               CMD="$CMD --dry-run"
             fi
           else
-            CMD="python publish.py --day boost-only --boost-count 200"
+            CMD="python publish.py --day auto --platform youtube"
           fi
           
           echo "Running: $CMD"

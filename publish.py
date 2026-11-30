@@ -332,10 +332,14 @@ def main():
 
         now_utc = datetime.now(timezone.utc)
         for entry in schedule:
-            # Need upload if not fully published to both platforms
             yt_done = bool(entry.get("youtube_id"))
             rm_done = bool(entry.get("rumble_url"))
-            needs_pub = entry.get("status") == "queued" or (args.platform == "rumble" and not rm_done) or (args.platform == "youtube" and not yt_done) or (args.platform == "all" and (not yt_done or not rm_done))
+            if args.platform == "youtube":
+                needs_pub = not yt_done
+            elif args.platform == "rumble":
+                needs_pub = not rm_done
+            else:
+                needs_pub = not yt_done
             if needs_pub:
                 # Strictly enforce scheduled_time unless --force is passed
                 sched_str = entry.get("scheduled_time", "")
@@ -429,9 +433,9 @@ def main():
         except Exception as e:
             print(f"[RUMBLE ERROR] Failed: {e}")
 
-    if target_entry.get("youtube_id") and target_entry.get("rumble_url"):
+    if target_entry.get("youtube_id"):
         target_entry["status"] = "published"
-    elif target_entry.get("youtube_id") or target_entry.get("rumble_url"):
+    elif target_entry.get("rumble_url"):
         target_entry["status"] = "partially_published"
 
     if published_anything:
