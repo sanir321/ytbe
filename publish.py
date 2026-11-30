@@ -419,6 +419,7 @@ def main():
                 published_anything = True
         except Exception as e:
             print(f"[YOUTUBE ERROR] Failed: {e}")
+            raise RuntimeError(f"YouTube upload failed: {e}")
 
     # 2. Rumble Upload
     if args.platform in ["all", "rumble"] and not target_entry.get("rumble_url"):
