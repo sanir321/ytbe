@@ -1,10 +1,6 @@
 name: Viral Shorts Remixer & Publisher (Auto Split Part 1 & 2)
 
 on:
-  schedule:
-    # Single daily upload window (10:00 UTC = 15:30 IST) -> script schedules YouTube publishAt randomly between 17:00-23:30 IST
-    - cron: '0 10 * * *'
-
   workflow_dispatch:
     inputs:
       mode:
