@@ -1295,10 +1295,10 @@
       "video_id": "Df6GeTmOIgB",
       "url": "https://www.instagram.com/reel/Df6GeTmOIgB/",
       "scheduled_time": "2026-12-13 09:00 UTC",
-      "status": "queued",
-      "youtube_id": null,
-      "published_url": null,
-      "published_at": null
+      "status": "published",
+      "youtube_id": "B5y9Sk2A9kw",
+      "published_url": "https://youtube.com/shorts/B5y9Sk2A9kw",
+      "published_at": "2026-12-03T17:32:06.277627+00:00"
     },
     {
       "day": 49,
