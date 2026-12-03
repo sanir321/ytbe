@@ -859,7 +859,8 @@
         "gloowall"
       ],
       "scheduled_time": "2026-12-09 06:30 UTC",
-      "status": "queued"
+      "status": "skipped_wrong_account",
+      "skipped_at": "2026-12-03T08:01:07.003810+00:00"
     },
     {
       "day": 30,
@@ -886,7 +887,8 @@
         "gloowall"
       ],
       "scheduled_time": "2026-12-10 12:30 UTC",
-      "status": "queued"
+      "status": "skipped_wrong_account",
+      "skipped_at": "2026-12-03T08:01:10.649315+00:00"
     },
     {
       "day": 31,
@@ -913,7 +915,8 @@
         "gloowall"
       ],
       "scheduled_time": "2026-12-11 06:30 UTC",
-      "status": "queued"
+      "status": "download_failed",
+      "error": "Command '['yt-dlp', '--no-warnings', '-f', 'bestvideo+bestaudio/best', '--merge-output-format', 'mp4', '-o', '/home/runner/work/ytbe/ytbe/tmp_remix_sarkar/raw_day_31.%(ext)s', 'https://www.instagram.com/reel/DgIAzMpDyoF/']' returned non-zero exit status 1."
     },
     {
       "day": 32,
@@ -940,7 +943,10 @@
         "gloowall"
       ],
       "scheduled_time": "2026-12-12 12:30 UTC",
-      "status": "queued"
+      "status": "published",
+      "youtube_id": "z92taa-XM9A",
+      "published_url": "https://youtube.com/shorts/z92taa-XM9A",
+      "published_at": "2026-12-03T08:01:40.538407+00:00"
     },
     {
       "day": 33,
