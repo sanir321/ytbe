@@ -973,7 +973,8 @@
         "gloowall"
       ],
       "scheduled_time": "2026-12-13 06:30 UTC",
-      "status": "queued"
+      "status": "download_failed",
+      "error": "Command '['yt-dlp', '--no-warnings', '-f', 'bestvideo+bestaudio/best', '--merge-output-format', 'mp4', '-o', '/home/runner/work/ytbe/ytbe/tmp_remix_sarkar/raw_day_33.%(ext)s', 'https://www.instagram.com/reel/DfP4ipPA19T/']' returned non-zero exit status 1."
     },
     {
       "day": 34,
@@ -1000,7 +1001,8 @@
         "gloowall"
       ],
       "scheduled_time": "2026-12-14 12:30 UTC",
-      "status": "queued"
+      "status": "download_failed",
+      "error": "Command '['yt-dlp', '--no-warnings', '-f', 'bestvideo+bestaudio/best', '--merge-output-format', 'mp4', '-o', '/home/runner/work/ytbe/ytbe/tmp_remix_sarkar/raw_day_34.%(ext)s', 'https://www.instagram.com/reel/Df13CGFDy9Q/']' returned non-zero exit status 1."
     },
     {
       "day": 35,
@@ -1027,7 +1029,10 @@
         "gloowall"
       ],
       "scheduled_time": "2026-12-15 06:30 UTC",
-      "status": "queued"
+      "status": "published",
+      "youtube_id": "CF2EAxFGIuU",
+      "published_url": "https://youtube.com/shorts/CF2EAxFGIuU",
+      "published_at": "2026-12-03T09:00:01.167051+00:00"
     },
     {
       "day": 36,
