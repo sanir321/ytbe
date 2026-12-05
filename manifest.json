@@ -417,10 +417,11 @@
       ],
       "file_size_mb": 33.1,
       "scheduled_time": "2026-11-26 14:00 UTC",
-      "status": "queued",
-      "youtube_id": null,
-      "published_at": null,
-      "pinned_comment": "What would YOU do if you lived in this town? Comment below! 👇"
+      "status": "published",
+      "youtube_id": "j-ZnBCP9dfc",
+      "published_at": "2026-12-05T01:38:00Z",
+      "pinned_comment": "What would YOU do if you lived in this town? Comment below! 👇",
+      "published_url": "https://youtube.com/shorts/j-ZnBCP9dfc"
     },
     {
       "day": 16,
