@@ -1457,10 +1457,10 @@
       "video_id": "Df5veaCypvP",
       "url": "https://www.instagram.com/reel/Df5veaCypvP/",
       "scheduled_time": "2026-12-16 09:00 UTC",
-      "status": "queued",
-      "youtube_id": null,
-      "published_url": null,
-      "published_at": null
+      "status": "published",
+      "youtube_id": "OnFZpCNDdn0",
+      "published_url": "https://youtube.com/shorts/OnFZpCNDdn0",
+      "published_at": "2026-12-10T06:01:01.988451+00:00"
     },
     {
       "day": 55,
