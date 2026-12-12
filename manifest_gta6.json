@@ -1538,10 +1538,10 @@
       "video_id": "Df45ADASGRE",
       "url": "https://www.instagram.com/reel/Df45ADASGRE/",
       "scheduled_time": "2026-12-17 15:30 UTC",
-      "status": "queued",
-      "youtube_id": null,
-      "published_url": null,
-      "published_at": null
+      "status": "published",
+      "youtube_id": "fc6BOSp8pVw",
+      "published_url": "https://youtube.com/shorts/fc6BOSp8pVw",
+      "published_at": "2026-12-12T02:31:04.920950+00:00"
     },
     {
       "day": 58,
