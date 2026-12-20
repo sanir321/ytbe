@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Multi-Channel YouTube Re-Authorizer for sanir321/ytbe
-Auto-detects selected channel (SH SARKAR, GTA6_DS, ROBLOX OING)
+Auto-detects selected channel (IDEL ANIMATIONS, ROBLOX OING)
 and updates the correct GitHub Secret and local token files.
 """
 
@@ -27,15 +27,11 @@ SCOPES = [
 ]
 
 CHANNELS = {
-    "UCN5kwanpmxeRNKeqs-4fzMQ": {
-        "name": "SH SARKAR",
-        "secret": "SARKAR_YT_REFRESH_TOKEN",
-        "pickle": os.path.expanduser("~/.sarkar_token.pickle")
-    },
-    "UCU4JAQ7BGkZW1BYkeZWBCww": {
-        "name": "GTA6_DS",
-        "secret": "GTA6_YT_REFRESH_TOKEN",
-        "pickle": os.path.expanduser("~/.gta6_token.pickle")
+    "UCuU_fcgBDprm-VZC9wqgOmw": {
+        "name": "IDEL ANIMATIONS",
+        "secret": "IDEL_YT_REFRESH_TOKEN",
+        "json": os.path.expanduser("~/idel_youtube_token.json"),
+        "pickle": os.path.expanduser("~/.idel_token.pickle")
     },
     "UC_Jngx7J4YyWaeD18FyEniw": {
         "name": "ROBLOX OING",
