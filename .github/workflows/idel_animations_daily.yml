@@ -1,9 +1,9 @@
 name: IDEL ANIMATIONS Daily Shorts Publisher
 
 on:
-  # Paused until approved — uncomment schedule below to activate daily auto-uploads at 18:00 UTC (23:30 IST, exact #1 winner hour):
-  # schedule:
-  #   - cron: '0 18 * * *'
+  # Daily auto-upload at 18:00 UTC (23:30 IST — exact #1 ROBLOX OING winner hour, US prime window)
+  schedule:
+    - cron: '0 18 * * *'
   workflow_dispatch:
     inputs:
       day:
