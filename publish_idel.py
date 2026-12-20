@@ -2,11 +2,12 @@
 """
 Autonomous Daily YouTube Shorts Publisher for IDEL ANIMATIONS
 Channel ID: UCuU_fcgBDprm-VZC9wqgOmw
-- Cookie-free anonymous yt-dlp downloads
-- Queue sorted by highest Instagram reach (views) first
-- Full standalone Shorts only (NO Part 1/2 splitting)
-- Explicit US-English audio/title language (en-US) and Gaming category (20)
-- Strict Channel ID safety lock
+SEO-tuned from ROBLOX OING historical performance audit:
+- Winning duration sweet spot: 30-65s (avg 45.2s)
+- Winning title length: ~45-65 chars + #Shorts (avg 55.6 chars)
+- Winning publish window: 18:00-23:59 UTC (23:30-05:29 IST; #1 hit 27.8k at 18:01 UTC)
+- Zero duplicate titles, zero IG promo spam, zero Part 1/2 splitting
+- Clean 1080x1920 vertical output, explicit en-US language, Gaming (20), cookie-free yt-dlp
 """
 
 import os
@@ -35,18 +36,20 @@ SCOPES = [
     "https://www.googleapis.com/auth/youtube.readonly",
 ]
 
+# Winning ROBLOX OING tags + high-intent US Roblox story Shorts keywords
 DEFAULT_TAGS = [
     "roblox",
     "roblox shorts",
     "roblox story",
+    "robloxstory",
     "in this town",
     "roblox animation",
     "what if",
-    "roblox storytime",
-    "gaming shorts",
+    "whatif",
+    "alternateuniverse",
+    "robloxedit",
+    "gaming",
     "shorts",
-    "viral",
-    "fyp",
 ]
 
 SPAM_PATTERNS = [
@@ -55,11 +58,22 @@ SPAM_PATTERNS = [
     r"comment\s+\S+\s+for\s+[^.!?\n]*",
     r"follow\s+(?:me|my|@?\S+)[^.!?\n]*",
     r"link in bio[^.!?\n]*",
+    r"check\s+(?:my\s+)?bio[^.!?\n]*",
+    r"play\s+(?:as|now|on)[^.!?\n]*",
     r"dm\s+me[^.!?\n]*",
     r"subscribe[^.!?\n]*",
+    r"\(?\s*part\s*\d+(?:\s*/\s*\d+|\s*finale)?\s*\)?",
     r"https?://\S+",
     r"@\w+",
     r"#\w+",
+]
+
+FALLBACK_HOOKS = [
+    "In This Town, One Rule Changes Everything",
+    "In This Town, Nobody Breaks This One Rule",
+    "What Happens If You Break This Town's Rule?",
+    "In This Town, Everyone Hides One Secret",
+    "This Town Has the Craziest Rule on Roblox",
 ]
 
 
@@ -121,26 +135,45 @@ def get_youtube_client():
     return yt
 
 
-def clean_ig_title(raw_caption, fallback_account=""):
-    """Turn an Instagram caption into a clean, spam-free US-English Shorts title."""
+def clean_ig_title(raw_caption, day_num=1, used_titles=None):
+    """Build a clean, SEO-tuned, duplicate-free Shorts title (~45-65 chars + #Shorts)."""
+    used_lower = {t.lower().strip() for t in (used_titles or set()) if t}
     text = (raw_caption or "").strip()
-    # Use first non-empty line as the hook
     lines = [ln.strip() for ln in text.splitlines() if ln.strip()]
     hook = lines[0] if lines else ""
-    # Remove promo spam, links, mentions, hashtags
+
     for pat in SPAM_PATTERNS:
         hook = re.sub(pat, "", hook, flags=re.IGNORECASE)
-    hook = re.sub(r"\s+", " ", hook).strip(" -–—|:.,;!?\"'")
+    hook = re.sub(r"\s+", " ", hook).strip(" -–—|:.,;!\"'")
 
-    # Ignore useless generic titles like "Video by goopie.yt"
-    if len(hook) < 6 or hook.lower().startswith("video by "):
-        hook = "In This Town, One Rule Changes Everything"
+    # Reject empty/generic IG captions
+    if len(hook) < 8 or hook.lower().startswith("video by "):
+        hook = FALLBACK_HOOKS[(day_num - 1) % len(FALLBACK_HOOKS)]
 
     suffix = " #Shorts"
-    max_len = 100 - len(suffix)
-    if len(hook) > max_len:
-        hook = hook[:max_len].rsplit(" ", 1)[0].rstrip(" -–—|:.,;")
-    return f"{hook}{suffix}"
+    # Keep title punchy & readable on mobile Shorts feed (sweet spot 45-70 chars)
+    max_hook_len = 68 - len(suffix)
+    if len(hook) > max_hook_len:
+        hook = hook[:max_hook_len].rsplit(" ", 1)[0].rstrip(" -–—|:.,;")
+
+    candidate = f"{hook}{suffix}"
+    # Hard deduplication guard (duplicate titles killed ROBLOX OING!)
+    if candidate.lower().strip() in used_lower:
+        alt_base = FALLBACK_HOOKS[(day_num - 1) % len(FALLBACK_HOOKS)]
+        candidate = f"{alt_base} #{day_num}{suffix}"
+    return candidate[:100]
+
+
+def build_seo_description(title):
+    """Keyword-rich, non-spammy US-English description with 5 clean hashtags."""
+    clean_hook = title.replace("#Shorts", "").strip()
+    return (
+        f"{clean_hook}\n\n"
+        f"What would YOU do if you lived in this town? Comment your choice below! 👇\n\n"
+        f"Watch daily Roblox animated story Shorts with wild rules, mystery twists, "
+        f"and unexpected endings on IDEL ANIMATIONS. Subscribe so you never miss the next story!\n\n"
+        f"#Roblox #RobloxShorts #RobloxStories #InThisTown #Gaming"
+    )
 
 
 def download_reel_anonymous(url, reel_id):
@@ -180,17 +213,27 @@ def download_reel_anonymous(url, reel_id):
     return raw_mp4, caption
 
 
-def has_audio_stream(video_path):
-    res = subprocess.run(
+def probe_media(video_path):
+    """Return (duration_s, has_audio)."""
+    dur_res = subprocess.run(
+        ["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "default=noprint_wrappers=1:nokey=1", video_path],
+        capture_output=True, text=True,
+    )
+    try:
+        dur = round(float(dur_res.stdout.strip()), 1)
+    except Exception:
+        dur = 0.0
+    aud_res = subprocess.run(
         ["ffprobe", "-v", "error", "-select_streams", "a:0", "-show_entries", "stream=codec_type", "-of", "csv=p=0", video_path],
         capture_output=True, text=True,
     )
-    return bool(res.stdout.strip())
+    return dur, bool(aud_res.stdout.strip())
 
 
 def transform_video(raw_path, reel_id):
     """Clean 1080x1920 vertical re-encode with subtle transform, stripped metadata, no watermarks."""
     out_path = os.path.join(TMP_DIR, f"idel_{reel_id}.mp4")
+    dur, has_audio = probe_media(raw_path)
     vf = (
         "scale=1080:1920:force_original_aspect_ratio=increase,"
         "crop=1080:1920,"
@@ -201,7 +244,7 @@ def transform_video(raw_path, reel_id):
         "-map_metadata", "-1",
         "-vf", vf,
     ]
-    if has_audio_stream(raw_path):
+    if has_audio:
         cmd.extend(["-af", "atempo=1.02", "-c:a", "aac", "-b:a", "128k", "-ar", "44100"])
     else:
         cmd.extend(["-an"])
@@ -211,9 +254,10 @@ def transform_video(raw_path, reel_id):
         "-movflags", "+faststart",
         out_path,
     ])
-    print(f"[FFMPEG] Processing clean 1080x1920 Short -> {out_path}")
+    print(f"[FFMPEG] Processing {dur}s clean 1080x1920 Short -> {out_path}")
     subprocess.run(cmd, check=True, timeout=300)
-    return out_path
+    out_dur, _ = probe_media(out_path)
+    return out_path, out_dur
 
 
 def upload_short(yt, video_path, title, description, tags, privacy="public"):
@@ -245,14 +289,14 @@ def upload_short(yt, video_path, title, description, tags, privacy="public"):
     return vid, url
 
 
-def commit_and_push_manifest(manifest_path, day_num):
+def commit_and_push_manifest(manifest_path, label):
     if not os.environ.get("GITHUB_ACTIONS"):
         print("[GIT] Running locally; skipping auto-commit.")
         return
     subprocess.run(["git", "config", "user.name", "github-actions[bot]"], check=True)
     subprocess.run(["git", "config", "user.email", "41898282+github-actions[bot]@users.noreply.github.com"], check=True)
     subprocess.run(["git", "add", manifest_path], check=True)
-    res = subprocess.run(["git", "commit", "-m", f"chore(idel): publish Day {day_num} [skip ci]"])
+    res = subprocess.run(["git", "commit", "-m", f"chore(idel): {label} [skip ci]"])
     if res.returncode == 0:
         subprocess.run(["git", "pull", "--rebase"], check=True)
         subprocess.run(["git", "push"], check=True)
@@ -269,6 +313,7 @@ def main():
 
     manifest = load_manifest()
     schedule = manifest.get("schedule", [])
+    used_titles = {e.get("title") for e in schedule if e.get("status") == "published" and e.get("title")}
 
     if args.day == "auto":
         today_utc = datetime.now(timezone.utc).strftime("%Y-%m-%d")
@@ -305,24 +350,25 @@ def main():
         out_mp4 = None
         try:
             raw_mp4, caption = download_reel_anonymous(url, reel_id)
-            title = entry.get("title") or clean_ig_title(caption, entry["source_account"])
-            description = (
-                f"{title}\n\n"
-                f"What would YOU do if you lived in this town? Comment your choice below! 👇\n\n"
-                f"🔔 Subscribe for daily Roblox story Shorts with insane plot twists!\n\n"
-                f"#roblox #robloxshorts #robloxstories #inthistown #shorts #gaming #animation #viral"
-            )
-            out_mp4 = transform_video(raw_mp4, reel_id)
+            title = entry.get("title") or clean_ig_title(caption, day_num=day_num, used_titles=used_titles)
+            description = build_seo_description(title)
+            out_mp4, out_dur = transform_video(raw_mp4, reel_id)
             v_id, v_url = upload_short(yt, out_mp4, title, description, DEFAULT_TAGS, privacy=args.privacy)
+            now_dt = datetime.now(timezone.utc)
             entry["title"] = title
+            entry["ig_caption_snippet"] = (caption or "")[:160]
+            entry["duration_s"] = out_dur
+            entry["tags_count"] = len(DEFAULT_TAGS)
+            entry["publish_hour_utc"] = now_dt.hour
             entry["youtube_id"] = v_id
             entry["published_url"] = v_url
-            entry["published_at"] = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+            entry["published_at"] = now_dt.strftime("%Y-%m-%dT%H:%M:%SZ")
+            entry["privacy"] = args.privacy
             entry["status"] = "published"
             save_manifest(manifest)
             published = True
             dirty = True
-            commit_and_push_manifest(MANIFEST_FILE, day_num)
+            commit_and_push_manifest(MANIFEST_FILE, f"publish Day {day_num}")
             break
         except Exception as exc:
             print(f"[ERROR] Day {day_num} ({reel_id}) failed: {exc}")
@@ -342,7 +388,7 @@ def main():
 
     if not published:
         if dirty:
-            commit_and_push_manifest(MANIFEST_FILE, "unavailable-skip")
+            commit_and_push_manifest(MANIFEST_FILE, "skip unavailable reels")
         raise RuntimeError("No downloadable reel succeeded in manifest_idel.json.")
     return 0
 
