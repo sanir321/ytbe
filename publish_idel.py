@@ -53,9 +53,10 @@ DEFAULT_TAGS = [
 ]
 
 SPAM_PATTERNS = [
-    r"want to make ai[^.!?\n]*",
-    r"comment\s+[“”\"'`„][^”\"'`]+[”\"'`]?",
-    r"comment\s+\S+\s+for\s+[^.!?\n]*",
+    r"want to make[^.!?\n]*",
+    r"how to make[^.!?\n]*",
+    r"comment\s+[“”\"'`„].*",
+    r"comment\s+\S+\s+for\s+.*",
     r"follow\s+(?:me|my|@?\S+)[^.!?\n]*",
     r"link in bio[^.!?\n]*",
     r"check\s+(?:my\s+)?bio[^.!?\n]*",
