@@ -106,42 +106,14 @@ def download_instagram_video(url, out_prefix):
         "--merge-output-format", "mp4",
         "--write-info-json",
         "-o", out_tmpl,
+        url,
     ]
-    
-    # Cookie detection for local and cloud environments
-    cookies_path = None
-    if os.environ.get("INSTAGRAM_COOKIES_FILE") and os.path.exists(os.environ["INSTAGRAM_COOKIES_FILE"]):
-        cookies_path = os.environ["INSTAGRAM_COOKIES_FILE"]
-    elif os.path.exists("/home/samirkhadka/instagram_cookies.txt"):
-        cookies_path = "/home/samirkhadka/instagram_cookies.txt"
-    elif os.environ.get("INSTAGRAM_COOKIES"):
-        tmp_c = os.path.join(TMP_DIR, "ig_cookies.txt")
-        try:
-            with open(tmp_c, "w") as cf:
-                cf.write(os.environ["INSTAGRAM_COOKIES"])
-            cookies_path = tmp_c
-        except Exception:
-            pass
 
-    if cookies_path:
-        cmd.extend(["--cookies", cookies_path])
-
-    cmd.append(url)
-    
     try:
         subprocess.run(cmd, check=True)
     except subprocess.CalledProcessError as e:
-        print(f"[WARN] Failed to download {url} with cookies: {e}")
-        if cookies_path:
-            print("[FALLBACK] Retrying download anonymously without cookies...")
-            anon_cmd = [c for c in cmd if c not in ["--cookies", cookies_path]]
-            try:
-                subprocess.run(anon_cmd, check=True)
-            except subprocess.CalledProcessError as err2:
-                print(f"[ERROR] Anonymous download also failed: {err2}")
-                return None, "", "", 0.0
-        else:
-            return None, "", "", 0.0
+        print(f"[ERROR] Anonymous download failed for {url}: {e}")
+        return None, "", "", 0.0
 
     fpath = os.path.join(TMP_DIR, f"{out_prefix}.mp4")
     if not os.path.exists(fpath):

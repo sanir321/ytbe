@@ -13,7 +13,6 @@ import time
 BASE_DIR = "/home/samirkhadka/ytbe"
 MANIFEST_FILE = os.path.join(BASE_DIR, "manifest.json")
 RAW_DIR = os.path.join(BASE_DIR, "raw_roblox")
-COOKIES_FILE = "/home/samirkhadka/instagram_cookies.txt"
 os.makedirs(RAW_DIR, exist_ok=True)
 
 def main():
@@ -49,7 +48,6 @@ def main():
         print(f"[{downloaded+1}] Downloading Day {entry.get('day')}: {url} -> {reel_id}.mp4 ...")
         cmd = [
             "yt-dlp", "--no-warnings", "--quiet",
-            "--cookies", COOKIES_FILE,
             "-f", "bestvideo+bestaudio/best",
             "--merge-output-format", "mp4",
             "-o", target_path,
