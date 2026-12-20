@@ -771,7 +771,10 @@
         "part1"
       ],
       "scheduled_time": "2026-12-10 14:00 UTC",
-      "status": "queued"
+      "status": "published",
+      "youtube_id": "jY9dFMV_J9k",
+      "published_url": "https://youtube.com/shorts/jY9dFMV_J9k",
+      "published_at": "2026-12-20T22:12:29Z"
     },
     {
       "day": 30,
