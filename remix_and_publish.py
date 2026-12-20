@@ -4,7 +4,7 @@ Autonomous Viral Shorts Remixer & Publisher for GitHub Actions
 Downloads from Instagram (or uses cached local video), applies anti-detection remixing:
 - If duration <= 60s: Uploads as single Short
 - If duration > 60s: Splits into Part 1 & Part 2, uploading BOTH with explicit linked captions
-- Publishes to YouTube Data API v3 & Rumble Direct API
+- Publishes to YouTube Data API v3
 - Updates viral_queue.json and commits back to GitHub repository
 """
 
@@ -20,7 +20,7 @@ from datetime import datetime, timezone, timedelta
 from PIL import Image, ImageDraw, ImageFont
 
 sys.path.append(os.path.dirname(os.path.abspath(__file__)))
-from publish import get_youtube_client, upload_short, upload_to_rumble
+from publish import get_youtube_client, upload_short
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 TMP_DIR = os.path.join(BASE_DIR, "tmp_remix")
@@ -250,23 +250,19 @@ def process_target(target_item, target_url, yt, args, queue_data):
         caption = f"{title} 🚨🎮 #Shorts\n\nWhat would you do? Comment below! 👇\n\n#Roblox #RobloxStory #Shorts #Animation #Viral #Gaming"
         tags = ["roblox", "shorts", "robloxstory", "animation", "gaming", "viral", "fyp"]
 
-        yt_url, rumble_res = None, None
+        yt_url = None
         if not args.dry_run:
-            if yt and args.platform in ["all", "youtube"]:
+            if yt:
                 _, yt_url = upload_short(yt, out_path, upload_title, caption, tags, privacy=args.privacy, publish_at=publish_at)
-            if args.platform in ["all", "rumble"]:
-                rumble_res = upload_to_rumble(out_path, upload_title, caption, tags)
         else:
             print(f"[DRY-RUN] Simulating upload for: {upload_title} (publishAt={publish_at})")
             yt_url = "https://youtube.com/shorts/dry_run_test"
-            rumble_res = {"url": "https://rumble.com/dry_run_test"}
 
         if target_item and not args.dry_run:
             target_item["status"] = "published"
             target_item["published_at"] = datetime.now(timezone.utc).isoformat()
             target_item["scheduled_for"] = publish_at or "immediate"
             target_item["published_youtube"] = yt_url
-            target_item["published_rumble"] = rumble_res.get("url") if rumble_res else None
 
     # CASE 2: Multi-Part (> 49s) -> Split into N parts (<50s each), upload ONLY next_part today
     else:
@@ -339,18 +335,15 @@ def process_target(target_item, target_url, yt, args, queue_data):
             )
 
         tags = ["roblox", "shorts", "robloxstory", "animation", "gaming", "viral", "fyp", f"part{part_num}"]
-        yt_url, rm_res = None, None
+        yt_url = None
 
         if not args.dry_run:
             print(f"🚀 Uploading Part {part_num}/{total_parts} ({seg_dur}s)...")
-            if yt and args.platform in ["all", "youtube"]:
+            if yt:
                 _, yt_url = upload_short(yt, out_path, upload_title, caption, tags, privacy=args.privacy, publish_at=publish_at)
-            if args.platform in ["all", "rumble"]:
-                rm_res = upload_to_rumble(out_path, upload_title, caption, tags)
         else:
             print(f"[DRY-RUN] Simulating upload Part {part_num}/{total_parts}: {upload_title} ({seg_dur}s, publishAt={publish_at})")
             yt_url = f"https://youtube.com/shorts/dry_run_p{part_num}"
-            rm_res = {"url": f"https://rumble.com/dry_run_p{part_num}"}
 
         if target_item and not args.dry_run:
             now_iso = datetime.now(timezone.utc).isoformat()
@@ -358,7 +351,6 @@ def process_target(target_item, target_url, yt, args, queue_data):
             target_item["last_uploaded_at"] = now_iso
             target_item[f"part{part_num}"] = {
                 "youtube": yt_url,
-                "rumble": rm_res.get("url") if rm_res else None,
                 "published_at": now_iso,
                 "scheduled_for": publish_at or "immediate",
                 "duration_s": seg_dur
@@ -404,7 +396,7 @@ def main():
     parser.add_argument("--queue", action="store_true", help="Process next items from viral_queue.json")
     parser.add_argument("--target-id", default=None, help="Specific ID in viral_queue.json to process")
     parser.add_argument("--limit", type=int, default=1, help="Number of items to process from queue")
-    parser.add_argument("--platform", default="all", choices=["all", "youtube", "rumble"])
+    parser.add_argument("--platform", default="youtube", choices=["youtube"])
     parser.add_argument("--privacy", default="public", choices=["public", "unlisted", "private"])
     parser.add_argument("--immediate", action="store_true", help="Publish immediately instead of scheduling randomized publishAt")
     parser.add_argument("--force", action="store_true", help="Bypass 1-Short-per-day 18h cooldown guard")
