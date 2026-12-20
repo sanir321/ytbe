@@ -53,20 +53,21 @@ DEFAULT_TAGS = [
 ]
 
 SPAM_PATTERNS = [
+    r"https?://\S+",
+    r"\b(?:www\.)?[a-z0-9-]+\.[a-z]{2,}(?:/\S*)?",
+    r"@\w+",
+    r"#\w+",
     r"want to make.*",
     r"how to make.*",
     r"comment\s+[“”\"'`„].*",
     r"comment\s+\S+\s+for\s+.*",
-    r"follow\s+(?:me|my|@?\S+)[^.!?\n]*",
-    r"link in bio[^.!?\n]*",
-    r"check\s+(?:my\s+)?bio[^.!?\n]*",
-    r"play\s+(?:as|now|on)[^.!?\n]*",
-    r"dm\s+me[^.!?\n]*",
-    r"subscribe[^.!?\n]*",
+    r"follow\s+(?:me|my|@?\S+).*",
+    r"link in bio.*",
+    r"check\s+(?:my\s+)?bio.*",
+    r"play\s+(?:as|now|on).*",
+    r"dm\s+me.*",
+    r"subscribe.*",
     r"\(?\s*part\s*\d+(?:\s*/\s*\d+|\s*finale)?\s*\)?",
-    r"https?://\S+",
-    r"@\w+",
-    r"#\w+",
 ]
 
 FALLBACK_HOOKS = [
