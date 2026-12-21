@@ -2,8 +2,8 @@ name: Daily Shorts Publisher (YouTube)
 
 on:
   schedule:
-    # Daily viral publication (19:00 UTC = 00:30 IST, prime US/UK traffic window)
-    - cron: '0 19 * * *'
+    # Daily upload at 22:00 UTC (03:30 IST — 4h after IDEL ANIMATIONS, US evening prime window)
+    - cron: '0 22 * * *'
   workflow_dispatch:
     inputs:
       day:
@@ -20,7 +20,12 @@ on:
           - unlisted
           - private
       dry_run:
-        description: 'Dry run (verify file & pipeline without uploading)'
+        description: 'Dry run (verify next queued Short without uploading)'
+        required: true
+        default: false
+        type: boolean
+      force:
+        description: 'Ignore strict 1/day throttle'
         required: true
         default: false
         type: boolean
@@ -31,6 +36,7 @@ permissions:
 jobs:
   publish:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v4
@@ -41,34 +47,38 @@ jobs:
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
-          python-version: '3.10'
+          python-version: '3.12'
           cache: 'pip'
 
-      - name: Install System Multimedia & Fonts
+      - name: Install FFmpeg
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y --no-install-recommends ffmpeg fonts-dejavu-core
+          sudo apt-get install -y --no-install-recommends ffmpeg
 
       - name: Install Dependencies
         run: |
           python -m pip install --upgrade pip
           pip install -r requirements.txt
+          pip install --upgrade yt-dlp
 
-      - name: Execute YouTube Publisher
+      - name: Execute ROBLOX OING Publisher
         env:
           YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
           YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
           YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
           GITHUB_ACTIONS: 'true'
         run: |
+          CMD="python publish.py"
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
-            CMD="python publish.py --day ${{ inputs.day }} --privacy ${{ inputs.privacy }}"
+            CMD="$CMD --day ${{ inputs.day }} --privacy ${{ inputs.privacy }}"
             if [ "${{ inputs.dry_run }}" = "true" ]; then
               CMD="$CMD --dry-run"
             fi
+            if [ "${{ inputs.force }}" = "true" ]; then
+              CMD="$CMD --force"
+            fi
           else
-            CMD="python publish.py --day auto"
+            CMD="$CMD --day auto --privacy public"
           fi
-          
           echo "Running: $CMD"
           eval $CMD

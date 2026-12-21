@@ -1,358 +1,401 @@
 #!/usr/bin/env python3
 """
-Autonomous YouTube Shorts Publisher for GitHub Actions
-Reads manifest.json, picks the scheduled video, uploads to:
-1. YouTube Data API v3 (Shorts)
-And commits the updated publication status back to GitHub.
+Autonomous Daily YouTube Shorts Publisher for ROBLOX OING
+Channel ID: UC_Jngx7J4YyWaeD18FyEniw
+Fixed & SEO-tuned:
+- Cookie-free anonymous yt-dlp downloads
+- Strict Channel ID Safety Lock
+- Full standalone Shorts only (NO Part 1/2/3 splitting, NO ugly overlays/watermarks)
+- Hard promo-spam stripper + duplicate-title blocker
+- Explicit en-US audio/title language & Gaming (20) category
+- Winning 12-tag set + 5 clean hashtags
+- Auto-skips unavailable reels instead of crashing
 """
 
 import os
+import re
 import sys
 import json
 import argparse
 import subprocess
 from datetime import datetime, timezone
+
 from google.oauth2.credentials import Credentials
 from google.auth.transport.requests import Request
 from googleapiclient.discovery import build
 from googleapiclient.http import MediaFileUpload
-from googleapiclient.errors import HttpError
+
+CHANNEL_ID_LOCK = "UC_Jngx7J4YyWaeD18FyEniw"
+CHANNEL_NAME = "ROBLOX OING"
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+MANIFEST_FILE = os.path.join(BASE_DIR, "manifest.json")
+TMP_DIR = os.path.join(BASE_DIR, "tmp_roblox")
+LOCAL_TOKEN_JSON = os.path.expanduser("~/youtube_token.json")
 
 SCOPES = [
     "https://www.googleapis.com/auth/youtube",
     "https://www.googleapis.com/auth/youtube.upload",
-    "https://www.googleapis.com/auth/youtube.readonly"
+    "https://www.googleapis.com/auth/youtube.readonly",
 ]
 
-def load_manifest(manifest_path="manifest.json"):
-    with open(manifest_path, "r", encoding="utf-8") as f:
+DEFAULT_TAGS = [
+    "roblox",
+    "roblox shorts",
+    "roblox story",
+    "robloxstory",
+    "in this town",
+    "roblox animation",
+    "what if",
+    "whatif",
+    "alternateuniverse",
+    "robloxedit",
+    "gaming",
+    "shorts",
+]
+
+SPAM_PATTERNS = [
+    r"https?://\S+",
+    r"\b(?:www\.)?[a-z0-9-]+\.[a-z]{2,}(?:/\S*)?",
+    r"@\w+",
+    r"#\w+",
+    r"want to make.*",
+    r"how to make.*",
+    r"comment\s+[“”\"'`„].*",
+    r"comment\s+\S+\s+for\s+.*",
+    r"follow\s+(?:me|my|@?\S+).*",
+    r"yt\s*[-–—:]\s*.*",
+    r"link in bio.*",
+    r"check\s+(?:my\s+)?bio.*",
+    r"play\s+(?:as|now|on).*",
+    r"dm\s+me.*",
+    r"subscribe.*",
+    r"^\s*part\s*\d+\s*[:\-–—]\s*",
+    r"\(?\s*part\s*\d+(?:\s*/\s*\d+|\s*finale)?\s*\)?",
+]
+
+FALLBACK_HOOKS = [
+    "In This Town, One Rule Changes Everything",
+    "In This Town, Nobody Breaks This Secret Rule",
+    "What Happens If You Break This Town's Rule?",
+    "In This Town, Every Choice Has a Price",
+    "This Town Has the Wildest Rule on Roblox",
+]
+
+
+def load_manifest(path=MANIFEST_FILE):
+    with open(path, "r", encoding="utf-8") as f:
         return json.load(f)
 
-def save_manifest(data, manifest_path="manifest.json"):
-    with open(manifest_path, "w", encoding="utf-8") as f:
+
+def save_manifest(data, path=MANIFEST_FILE):
+    with open(path, "w", encoding="utf-8") as f:
         json.dump(data, f, indent=2, ensure_ascii=False)
+
 
 def get_youtube_client():
     client_id = os.environ.get("YT_CLIENT_ID")
     client_secret = os.environ.get("YT_CLIENT_SECRET")
     refresh_token = os.environ.get("YT_REFRESH_TOKEN")
 
-    if not all([client_id, client_secret, refresh_token]):
-        token_file = os.path.expanduser("~/youtube_token.json")
-        if os.path.exists(token_file):
-            print(f"[AUTH] Loading local credentials from {token_file}")
-            with open(token_file) as f:
-                tf = json.load(f)
-                client_id = tf.get("client_id")
-                client_secret = tf.get("client_secret")
-                refresh_token = tf.get("refresh_token")
+    if client_id and client_secret and refresh_token:
+        print("[AUTH] Using GitHub Secrets for ROBLOX OING...")
+        creds = Credentials(
+            token=None,
+            refresh_token=refresh_token,
+            token_uri="https://oauth2.googleapis.com/token",
+            client_id=client_id,
+            client_secret=client_secret,
+            scopes=SCOPES,
+        )
+    elif os.path.exists(LOCAL_TOKEN_JSON):
+        print(f"[AUTH] Using local token file {LOCAL_TOKEN_JSON}...")
+        with open(LOCAL_TOKEN_JSON, "r", encoding="utf-8") as f:
+            t = json.load(f)
+        creds = Credentials(
+            token=None,
+            refresh_token=t["refresh_token"],
+            token_uri=t.get("token_uri", "https://oauth2.googleapis.com/token"),
+            client_id=t["client_id"],
+            client_secret=t["client_secret"],
+            scopes=t.get("scopes", SCOPES),
+        )
+    else:
+        raise ValueError("Missing credentials! Set YT_CLIENT_ID, YT_CLIENT_SECRET, YT_REFRESH_TOKEN.")
 
-    if not all([client_id, client_secret, refresh_token]):
-        print("[WARNING] Missing YouTube credentials (YT_CLIENT_ID, YT_CLIENT_SECRET, YT_REFRESH_TOKEN). Skipping YouTube.")
-        return None
-
-    creds = Credentials(
-        token=None,
-        refresh_token=refresh_token,
-        token_uri="https://oauth2.googleapis.com/token",
-        client_id=client_id,
-        client_secret=client_secret,
-        scopes=SCOPES
-    )
-
-    if not creds.valid:
-        print("[AUTH] Refreshing YouTube OAuth access token...")
-        creds.refresh(Request())
-        print("[AUTH] Token refreshed successfully.")
-
+    creds.refresh(Request())
     yt = build("youtube", "v3", credentials=creds)
-    # Channel Safety Lock
-    try:
-        ch_resp = yt.channels().list(part="snippet", mine=True).execute()
-        if ch_resp.get("items"):
-            cur_id = ch_resp["items"][0]["id"]
-            cur_title = ch_resp["items"][0]["snippet"]["title"]
-            if cur_id != "UC_Jngx7J4YyWaeD18FyEniw":
-                raise ValueError(f"FATAL: Connected channel {cur_title} ({cur_id}) does not match ROBLOX OING (UC_Jngx7J4YyWaeD18FyEniw)! Aborting.")
-    except Exception as e:
-        if "FATAL" in str(e):
-            raise
-        print(f"[AUTH WARNING] Channel safety check warning: {e}")
+
+    ch_resp = yt.channels().list(part="snippet", mine=True).execute()
+    items = ch_resp.get("items", [])
+    if not items:
+        raise ValueError("FATAL: Authenticated Google account has no YouTube channel.")
+    cur_id = items[0]["id"]
+    cur_title = items[0]["snippet"]["title"]
+    if cur_id != CHANNEL_ID_LOCK:
+        raise ValueError(
+            f"FATAL: Authenticated channel is '{cur_title}' ({cur_id}), "
+            f"expected '{CHANNEL_NAME}' ({CHANNEL_ID_LOCK})! Aborting."
+        )
+    print(f"[AUTH] Safety lock verified: {cur_title} ({cur_id})")
     return yt
 
-def upload_short(youtube, file_path, title, description, tags, privacy="public", publish_at=None):
-    status_body = {
+
+def clean_ig_title(raw_caption, day_num=1, used_titles=None):
+    used_lower = {t.lower().strip() for t in (used_titles or set()) if t}
+    text = (raw_caption or "").strip()
+    lines = [ln.strip() for ln in text.splitlines() if ln.strip()]
+    hook = lines[0] if lines else ""
+
+    for pat in SPAM_PATTERNS:
+        hook = re.sub(pat, "", hook, flags=re.IGNORECASE)
+    hook = re.sub(r"\s+", " ", hook).strip(" -–—|:.,;!\"'")
+
+    if len(hook) < 8 or hook.lower().startswith("video by "):
+        hook = FALLBACK_HOOKS[(day_num - 1) % len(FALLBACK_HOOKS)]
+
+    suffix = " #Shorts"
+    max_hook_len = 68 - len(suffix)
+    if len(hook) > max_hook_len:
+        hook = hook[:max_hook_len].rsplit(" ", 1)[0].rstrip(" -–—|:.,;")
+
+    candidate = f"{hook}{suffix}"
+    if candidate.lower().strip() in used_lower:
+        alt_base = FALLBACK_HOOKS[(day_num - 1) % len(FALLBACK_HOOKS)]
+        candidate = f"{alt_base} #{day_num}{suffix}"
+    return candidate[:100]
+
+
+def build_seo_description(title):
+    clean_hook = title.replace("#Shorts", "").strip()
+    return (
+        f"{clean_hook}\n\n"
+        f"What would YOU do if you lived in this town? Comment your choice below! 👇\n\n"
+        f"Daily Roblox story Shorts with insane rules, mystery twists, and unexpected endings. "
+        f"Subscribe to ROBLOX OING for a fresh story every day!\n\n"
+        f"#Roblox #RobloxShorts #RobloxStories #InThisTown #Gaming"
+    )
+
+
+def download_reel_anonymous(url, reel_id):
+    os.makedirs(TMP_DIR, exist_ok=True)
+    out_tmpl = os.path.join(TMP_DIR, f"raw_{reel_id}.%(ext)s")
+    raw_mp4 = os.path.join(TMP_DIR, f"raw_{reel_id}.mp4")
+    info_json = os.path.join(TMP_DIR, f"raw_{reel_id}.info.json")
+
+    for p in (raw_mp4, info_json):
+        if os.path.exists(p):
+            os.remove(p)
+
+    cmd = [
+        "yt-dlp",
+        "--no-warnings",
+        "-f", "bestvideo+bestaudio/best",
+        "--merge-output-format", "mp4",
+        "--write-info-json",
+        "-o", out_tmpl,
+        url,
+    ]
+    print(f"[DOWNLOAD] Anonymous yt-dlp: {url}")
+    subprocess.run(cmd, check=True, timeout=180)
+
+    if not os.path.exists(raw_mp4):
+        raise FileNotFoundError(f"Downloaded file not found: {raw_mp4}")
+
+    caption = ""
+    if os.path.exists(info_json):
+        try:
+            with open(info_json, "r", encoding="utf-8") as f:
+                meta = json.load(f)
+            caption = meta.get("description") or meta.get("title") or ""
+        except Exception:
+            pass
+    return raw_mp4, caption
+
+
+def probe_media(video_path):
+    dur_res = subprocess.run(
+        ["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "default=noprint_wrappers=1:nokey=1", video_path],
+        capture_output=True, text=True,
+    )
+    try:
+        dur = round(float(dur_res.stdout.strip()), 1)
+    except Exception:
+        dur = 0.0
+    aud_res = subprocess.run(
+        ["ffprobe", "-v", "error", "-select_streams", "a:0", "-show_entries", "stream=codec_type", "-of", "csv=p=0", video_path],
+        capture_output=True, text=True,
+    )
+    return dur, bool(aud_res.stdout.strip())
+
+
+def transform_video(raw_path, reel_id):
+    out_path = os.path.join(TMP_DIR, f"roblox_{reel_id}.mp4")
+    dur, has_audio = probe_media(raw_path)
+    vf = (
+        "scale=1080:1920:force_original_aspect_ratio=increase,"
+        "crop=1080:1920,"
+        "eq=contrast=1.03:saturation=1.05"
+    )
+    cmd = ["ffmpeg", "-y", "-i", raw_path, "-map_metadata", "-1", "-vf", vf]
+    if has_audio:
+        cmd.extend(["-af", "atempo=1.02", "-c:a", "aac", "-b:a", "128k", "-ar", "44100"])
+    else:
+        cmd.extend(["-an"])
+    cmd.extend([
+        "-c:v", "libx264", "-preset", "veryfast", "-crf", "21",
+        "-pix_fmt", "yuv420p", "-movflags", "+faststart", out_path,
+    ])
+    print(f"[FFMPEG] Processing {dur}s clean 1080x1920 Short -> {out_path}")
+    subprocess.run(cmd, check=True, timeout=300)
+    out_dur, _ = probe_media(out_path)
+    return out_path, out_dur
+
+
+def upload_short(yt, video_path, title, description, tags, privacy="public", publish_at=None):
+    status = {
         "privacyStatus": "private" if publish_at else privacy,
-        "selfDeclaredMadeForKids": False
+        "selfDeclaredMadeForKids": False,
     }
     if publish_at:
-        status_body["publishAt"] = publish_at
-
+        status["publishAt"] = publish_at
     body = {
         "snippet": {
             "title": title[:100],
             "description": description,
-            "tags": tags if isinstance(tags, list) else [tags],
-            "categoryId": "20"  # Gaming category
+            "tags": tags,
+            "categoryId": "20",  # Gaming
+            "defaultLanguage": "en-US",
+            "defaultAudioLanguage": "en-US",
         },
-        "status": status_body
+        "status": status,
     }
+    media = MediaFileUpload(video_path, mimetype="video/mp4", resumable=True, chunksize=5 * 1024 * 1024)
+    print(f"[YOUTUBE] Uploading '{title}' ({os.path.getsize(video_path) / (1024 * 1024):.1f} MB)...")
+    req = yt.videos().insert(part="snippet,status", body=body, media_body=media)
+    resp = None
+    while resp is None:
+        st, resp = req.next_chunk()
+        if st:
+            print(f"[YOUTUBE] Progress: {int(st.progress() * 100)}%")
+    vid = resp["id"]
+    url = f"https://youtube.com/shorts/{vid}"
+    print(f"[YOUTUBE SUCCESS] Live: {url}")
+    return vid, url
 
-    media = MediaFileUpload(
-        file_path,
-        chunksize=1024*1024*4,
-        resumable=True,
-        mimetype="video/mp4"
-    )
 
-    request = youtube.videos().insert(
-        part="snippet,status",
-        body=body,
-        media_body=media
-    )
-
-    print(f"[YOUTUBE] Starting upload for '{title}' ({os.path.getsize(file_path)/(1024*1024):.1f} MB)...")
-    response = None
-    while response is None:
-        status, response = request.next_chunk()
-        if status:
-            print(f"[YOUTUBE] Progress: {int(status.progress() * 100)}%")
-
-    video_id = response.get("id")
-    video_url = f"https://youtube.com/shorts/{video_id}"
-    print(f"[YOUTUBE SUCCESS] Uploaded: {video_url}")
-    return video_id, video_url
-
-def commit_and_push_manifest(manifest_path, day_num=None, action_note=None):
+def commit_and_push_manifest(manifest_path, label):
     if not os.environ.get("GITHUB_ACTIONS"):
-        print("[GIT] Running locally; skipping git auto-commit.")
+        print("[GIT] Running locally; skipping auto-commit.")
         return
-
-    print("[GIT] Configuring git for auto-commit...")
     subprocess.run(["git", "config", "user.name", "github-actions[bot]"], check=True)
     subprocess.run(["git", "config", "user.email", "41898282+github-actions[bot]@users.noreply.github.com"], check=True)
     subprocess.run(["git", "add", manifest_path], check=True)
-    
-    if day_num:
-        commit_msg = f"chore(schedule): publish Day {day_num} [skip ci]"
-    elif action_note:
-        commit_msg = f"chore(schedule): {action_note} [skip ci]"
-    else:
-        commit_msg = "chore(schedule): update published status [skip ci]"
-
-    res = subprocess.run(["git", "commit", "-m", commit_msg])
+    res = subprocess.run(["git", "commit", "-m", f"chore(roblox): {label} [skip ci]"])
     if res.returncode == 0:
-        print("[GIT] Pushing manifest update back to repository...")
-        subprocess.run(["git", "pull", "--rebase"])
+        subprocess.run(["git", "pull", "--rebase"], check=True)
         subprocess.run(["git", "push"], check=True)
-        print("[GIT] Push completed successfully.")
-    else:
-        print("[GIT] No changes to commit.")
+        print("[GIT] Manifest pushed.")
 
-def prepare_remix_video(entry):
-    from remix_and_publish import make_overlay, TMP_DIR, get_video_duration
-    
-    day_num = entry["day"]
-    part = entry.get("part", "single")
-    raw_path = None
-    acc = entry.get("account", "roblox").upper()
-    badge_label = f"@{acc} REMIX • LIKE & SUB"
-    title_clean = entry.get("title", f"Day {day_num}").split("#")[0].strip()
-    
-    # 1. Check local file cache
-    if entry.get("file_path") and os.path.exists(entry["file_path"]):
-        raw_path = entry["file_path"]
-    else:
-        print(f"[REMIX] Downloading reel anonymously on-the-fly from {entry['instagram_url']}...")
-        out_tmpl = os.path.join(TMP_DIR, f"raw_day_{day_num}.%(ext)s")
-        cmd = [
-            "yt-dlp", "--no-warnings",
-            "-f", "bestvideo+bestaudio/best",
-            "--merge-output-format", "mp4",
-            "-o", out_tmpl,
-            entry["instagram_url"]
-        ]
-        subprocess.run(cmd, check=True)
-        raw_path = os.path.join(TMP_DIR, f"raw_day_{day_num}.mp4")
-        
-    dur = entry.get("duration_s") or get_video_duration(raw_path)
-    out_path = os.path.join(TMP_DIR, f"day_{day_num}_remix.mp4")
-    
-    if part == "single":
-        ov = make_overlay(title_clean, bottom_badge=badge_label)
-        ov_path = os.path.join(TMP_DIR, f"ov_day_{day_num}.png")
-        ov.save(ov_path)
-        cmd = [
-            "ffmpeg", "-y", "-i", raw_path, "-i", ov_path,
-            "-filter_complex", "[0:v]scale=1080:1920,eq=contrast=1.06:brightness=0.01:saturation=1.12[base];[base][1:v]overlay=0:0[vout]",
-            "-filter:a", "atempo=1.02,volume=1.05",
-            "-map", "[vout]", "-map", "0:a",
-            "-c:v", "libx264", "-preset", "veryfast", "-crf", "21",
-            "-c:a", "aac", "-b:a", "192k",
-            out_path
-        ]
-        subprocess.run(cmd, check=True)
-        
-    elif part == 1:
-        sp = entry.get("split_point") or min(58.0, round(dur / 2.0, 1))
-        cta_start = max(0, sp - 3.5)
-        ov_p1 = make_overlay(f"{title_clean}", bottom_badge=badge_label)
-        ov_p1_end = make_overlay(f"{title_clean}", bottom_badge=badge_label, cta_text="👉 WATCH PART 2 NEXT! (ON CHANNEL)")
-        ov1_path = os.path.join(TMP_DIR, f"ov1_day_{day_num}.png")
-        ov1_end_path = os.path.join(TMP_DIR, f"ov1_end_day_{day_num}.png")
-        ov_p1.save(ov1_path)
-        ov_p1_end.save(ov1_end_path)
-        cmd = [
-            "ffmpeg", "-y", "-ss", "0", "-to", str(sp), "-i", raw_path,
-            "-i", ov1_path, "-i", ov1_end_path,
-            "-filter_complex", f"[0:v]scale=1080:1920,eq=contrast=1.06:brightness=0.01:saturation=1.12[base];[base][1:v]overlay=0:0:enable='between(t,0,{cta_start})'[tmp];[tmp][2:v]overlay=0:0:enable='gte(t,{cta_start})'[vout]",
-            "-filter:a", "atempo=1.02,volume=1.05",
-            "-map", "[vout]", "-map", "0:a",
-            "-c:v", "libx264", "-preset", "veryfast", "-crf", "21",
-            "-c:a", "aac", "-b:a", "192k",
-            out_path
-        ]
-        subprocess.run(cmd, check=True)
-        
-    elif part == 2:
-        sp = entry.get("split_point") or min(58.0, round(dur / 2.0, 1))
-        ov_p2 = make_overlay(f"{title_clean}", bottom_badge=badge_label)
-        ov2_path = os.path.join(TMP_DIR, f"ov2_day_{day_num}.png")
-        ov_p2.save(ov2_path)
-        cmd = [
-            "ffmpeg", "-y", "-ss", str(sp), "-i", raw_path,
-            "-i", ov2_path,
-            "-filter_complex", "[0:v]scale=1080:1920,eq=contrast=1.06:brightness=0.01:saturation=1.12[base];[base][1:v]overlay=0:0[vout]",
-            "-filter:a", "atempo=1.02,volume=1.05",
-            "-map", "[vout]", "-map", "0:a",
-            "-c:v", "libx264", "-preset", "veryfast", "-crf", "21",
-            "-c:a", "aac", "-b:a", "192k",
-            out_path
-        ]
-        subprocess.run(cmd, check=True)
-        
-    return out_path
 
 def main():
-    parser = argparse.ArgumentParser(description="Autonomous YouTube Shorts Publisher")
-    parser.add_argument("--day", default="auto", help="Day number or 'auto'")
-    parser.add_argument("--dry-run", action="store_true", help="Simulate execution without uploading")
-    parser.add_argument("--privacy", default="public", choices=["public", "unlisted", "private"], help="YouTube Privacy status")
-    parser.add_argument("--force", action="store_true", help="Force upload even if a video was already published today")
+    parser = argparse.ArgumentParser(description="ROBLOX OING Daily Shorts Publisher")
+    parser.add_argument("--day", default="auto", help="Specific day number or 'auto'")
+    parser.add_argument("--privacy", default="public", choices=["public", "unlisted", "private"])
+    parser.add_argument("--dry-run", action="store_true")
+    parser.add_argument("--force", action="store_true", help="Ignore strict 1/day throttle")
     args = parser.parse_args()
 
-    manifest_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "manifest.json")
-    manifest = load_manifest(manifest_path)
+    manifest = load_manifest()
     schedule = manifest.get("schedule", [])
+    used_titles = {e.get("title") for e in schedule if e.get("status") == "published" and e.get("title")}
 
-    target_entry = None
     if args.day == "auto":
-        # Check if a video has already been published today (UTC)
         today_utc = datetime.now(timezone.utc).strftime("%Y-%m-%d")
-        already_published_today = any(
+        if not args.force and any(
             (e.get("published_at") or "").startswith(today_utc)
-            for e in schedule
-            if e.get("status") == "published"
-        )
-        if already_published_today and not args.force:
-            print(f"[THROTTLE] A video was already published today ({today_utc}). Skipping new upload to maintain strict 1/day schedule.")
+            for e in schedule if e.get("status") == "published"
+        ):
+            print(f"[THROTTLE] Already published today ({today_utc}) on {CHANNEL_NAME}. Skipping.")
             return 0
-
-        now_utc = datetime.now(timezone.utc)
-        for entry in schedule:
-            if not entry.get("youtube_id"):
-                # Strictly enforce scheduled_time unless --force is passed
-                sched_str = entry.get("scheduled_time", "")
-                if sched_str and not args.force:
-                    try:
-                        sched_dt = datetime.strptime(sched_str, "%Y-%m-%d %H:%M %Z").replace(tzinfo=timezone.utc)
-                        if now_utc < sched_dt:
-                            print(f"[SCHEDULE] Day {entry['day']} is scheduled for {sched_str}. Not due yet (Current UTC: {now_utc.strftime('%Y-%m-%d %H:%M')}).")
-                            break
-                    except Exception:
-                        pass
-                target_entry = entry
-                break
-        if not target_entry:
-            print("[INFO] All scheduled videos in the manifest have already been published!")
-            return 0
+        candidates = [e for e in schedule if e.get("status") == "queued" and not e.get("youtube_id")]
     else:
-        day_val = int(args.day)
-        for entry in schedule:
-            if entry.get("day") == day_val:
-                target_entry = entry
-                break
-        if not target_entry:
-            print(f"[ERROR] Day {args.day} not found in manifest!")
-            return 1
+        day_num = int(args.day)
+        candidates = [e for e in schedule if e.get("day") == day_num]
 
-    day_num = target_entry["day"]
-    title = target_entry["title"]
-    description = target_entry["description"]
-    tags = target_entry["tags"]
-    temp_generated_file = None
-
-    if target_entry.get("type") == "instagram_remix":
-        if args.dry_run:
-            print(f"\n==========================================")
-            print(f"🎬 EXECUTING YOUTUBE PUBLISH FOR DAY {day_num} (Instagram Remix)")
-            print(f"📌 Title: {title}")
-            print(f"🔗 Instagram URL: {target_entry.get('instagram_url')}")
-            print(f"🎭 Format/Part: {target_entry.get('part')} ({target_entry.get('duration_s')}s)")
-            print(f"==========================================\n")
-            print(f"[DRY-RUN] Verification complete for Day {day_num}. Skipping render & live upload.")
-            return 0
-        video_file = prepare_remix_video(target_entry)
-        temp_generated_file = video_file
-    else:
-        video_file = os.path.join(os.path.dirname(os.path.abspath(__file__)), target_entry.get("video_file", ""))
-
-    print(f"\n==========================================")
-    print(f"🎬 EXECUTING YOUTUBE PUBLISH FOR DAY {day_num}")
-    print(f"📌 Title: {title}")
-    print(f"📁 Video File: {video_file}")
-    print(f"==========================================\n")
-
-    if args.dry_run:
-        print(f"[DRY-RUN] Verification complete. Video file exists: {os.path.exists(video_file)}")
-        if os.path.exists(video_file):
-            print(f"[DRY-RUN] Size: {os.path.getsize(video_file) / (1024*1024):.1f} MB")
-        print("[DRY-RUN] Skipping live API uploads.")
+    if not candidates:
+        print("[INFO] No queued items left in manifest.json.")
         return 0
 
-    published_anything = False
+    if args.dry_run:
+        e = candidates[0]
+        print(f"[DRY-RUN] Next up: Day {e['day']} | {e.get('source_account','local')} | {e.get('instagram_url', e.get('video_file'))} | {e.get('scheduled_time')}")
+        return 0
 
-    # YouTube Upload
-    if not target_entry.get("youtube_id"):
+    yt = get_youtube_client()
+    published = False
+    dirty = False
+
+    for entry in candidates:
+        day_num = entry["day"]
+        ig_url = entry.get("instagram_url")
+        reel_id = entry.get("reel_id") or f"day{day_num}"
+        print(f"\n=== ROBLOX OING Day {day_num} ({entry.get('source_account', 'local')}) ===")
+        raw_mp4 = None
+        out_mp4 = None
         try:
-            youtube = get_youtube_client()
-            if youtube:
-                v_id, v_url = upload_short(youtube, video_file, title, description, tags, privacy=args.privacy)
-                target_entry["youtube_id"] = v_id
-                target_entry["published_url"] = v_url
-                target_entry["published_at"] = datetime.utcnow().strftime("%Y-%m-%dT%H:%M:%SZ")
-                published_anything = True
-        except Exception as e:
-            print(f"[YOUTUBE ERROR] Failed: {e}")
-            raise RuntimeError(f"YouTube upload failed: {e}")
+            if ig_url:
+                raw_mp4, caption = download_reel_anonymous(ig_url, reel_id)
+                title = clean_ig_title(caption, day_num=day_num, used_titles=used_titles)
+                description = build_seo_description(title)
+                out_mp4, out_dur = transform_video(raw_mp4, reel_id)
+                entry["ig_caption_snippet"] = (caption or "")[:160]
+                entry["duration_s"] = out_dur
+            else:
+                local_path = os.path.join(BASE_DIR, entry.get("video_file", ""))
+                if not os.path.exists(local_path):
+                    raise FileNotFoundError(f"Local video missing: {local_path}")
+                out_mp4 = local_path
+                title = entry.get("title") or clean_ig_title("", day_num=day_num, used_titles=used_titles)
+                description = entry.get("description") or build_seo_description(title)
 
-    if target_entry.get("youtube_id"):
-        target_entry["status"] = "published"
+            v_id, v_url = upload_short(yt, out_mp4, title, description, DEFAULT_TAGS, privacy=args.privacy)
+            now_dt = datetime.now(timezone.utc)
+            entry["title"] = title
+            entry["tags_count"] = len(DEFAULT_TAGS)
+            entry["publish_hour_utc"] = now_dt.hour
+            entry["youtube_id"] = v_id
+            entry["published_url"] = v_url
+            entry["published_at"] = now_dt.strftime("%Y-%m-%dT%H:%M:%SZ")
+            entry["privacy"] = args.privacy
+            entry["status"] = "published"
+            save_manifest(manifest)
+            published = True
+            dirty = True
+            commit_and_push_manifest(MANIFEST_FILE, f"publish Day {day_num}")
+            break
+        except Exception as exc:
+            print(f"[ERROR] Day {day_num} ({reel_id}) failed: {exc}")
+            entry["status"] = "unavailable"
+            entry["error"] = str(exc)[:240]
+            save_manifest(manifest)
+            dirty = True
+            if args.day != "auto":
+                raise
+        finally:
+            if ig_url:
+                for p in (raw_mp4, out_mp4, os.path.join(TMP_DIR, f"raw_{reel_id}.info.json")):
+                    if p and os.path.exists(p):
+                        try:
+                            os.remove(p)
+                        except Exception:
+                            pass
 
-    if published_anything:
-        save_manifest(manifest, manifest_path)
-        print(f"[MANIFEST] Updated manifest for Day {day_num}.")
-        commit_and_push_manifest(manifest_path, day_num=day_num)
-    else:
-        print("[INFO] No new uploads performed.")
-
-    if temp_generated_file and os.path.exists(temp_generated_file):
-        try:
-            os.remove(temp_generated_file)
-        except Exception:
-            pass
-
+    if not published:
+        if dirty:
+            commit_and_push_manifest(MANIFEST_FILE, "skip unavailable reels")
+        raise RuntimeError("No downloadable reel succeeded in manifest.json.")
     return 0
+
 
 if __name__ == "__main__":
     sys.exit(main() or 0)
