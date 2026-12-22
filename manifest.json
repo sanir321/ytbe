@@ -784,11 +784,16 @@
       "reel_id": "Df5kFyURtvj",
       "instagram_url": "https://www.instagram.com/reel/Df5kFyURtvj/",
       "scheduled_time": "2026-12-21 22:00 UTC",
-      "status": "queued",
-      "title": null,
-      "youtube_id": null,
-      "published_url": null,
-      "published_at": null
+      "status": "published",
+      "title": "In This Town, There’s a Monster That’s Terrified of Pets! 🐶 #Shorts",
+      "youtube_id": "a5EDYfUkjII",
+      "published_url": "https://youtube.com/shorts/a5EDYfUkjII",
+      "published_at": "2026-12-22T03:01:12Z",
+      "ig_caption_snippet": "In This Town, There’s a Monster That’s Terrified of Pets! 🐶 Want to make AI Roblox videos? Comment „TUTORIAL“!\n\n#roblox #robloxstories #robloxanimation",
+      "duration_s": 143.8,
+      "tags_count": 12,
+      "publish_hour_utc": 3,
+      "privacy": "public"
     },
     {
       "day": 31,
