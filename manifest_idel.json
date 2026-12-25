@@ -2,7 +2,7 @@
   "version": 1,
   "channel": "IDEL ANIMATIONS",
   "channel_id": "UCuU_fcgBDprm-VZC9wqgOmw",
-  "total_days": 257,
+  "total_days": 259,
   "sort_order": "ig_views_desc",
   "timezone": "UTC",
   "daily_slot": "18:00 UTC (23:30 IST)",
@@ -110,11 +110,12 @@
       "ig_views": "27,844 YT",
       "ig_views_num": 27844,
       "scheduled_time": "2026-12-25 14:00 UTC",
-      "status": "queued",
+      "status": "unavailable",
       "title": "In This Town, You Get Paid for Being Unlucky 🍀💵 #Shorts",
       "youtube_id": null,
       "published_url": null,
-      "published_at": null
+      "published_at": null,
+      "error": "Command '['yt-dlp', '--no-warnings', '-f', 'bestvideo+bestaudio/best', '--merge-output-format', 'mp4', '--write-info-json', '-o', '/home/runner/work/ytbe/ytbe/tmp_idel/raw_0hCAYUBCnyA.%(ext)s', 'https://www.youtube.com/shorts/0hCAYUBCnyA']'"
     },
     {
       "day": 249,
@@ -124,11 +125,12 @@
       "ig_views": "18,636 YT",
       "ig_views_num": 18636,
       "scheduled_time": "2026-12-25 14:00 UTC",
-      "status": "queued",
+      "status": "unavailable",
       "title": "I Stood On My Tiptoes #Shorts",
       "youtube_id": null,
       "published_url": null,
-      "published_at": null
+      "published_at": null,
+      "error": "Command '['yt-dlp', '--no-warnings', '-f', 'bestvideo+bestaudio/best', '--merge-output-format', 'mp4', '--write-info-json', '-o', '/home/runner/work/ytbe/ytbe/tmp_idel/raw_gWWsG9k8lzk.%(ext)s', 'https://www.youtube.com/shorts/gWWsG9k8lzk']'"
     },
     {
       "day": 250,
@@ -138,11 +140,12 @@
       "ig_views": "3,253 YT",
       "ig_views_num": 3253,
       "scheduled_time": "2026-12-25 14:00 UTC",
-      "status": "queued",
+      "status": "unavailable",
       "title": "Every HOUSE MOVES at 3AM 🏠 #Shorts",
       "youtube_id": null,
       "published_url": null,
-      "published_at": null
+      "published_at": null,
+      "error": "Command '['yt-dlp', '--no-warnings', '-f', 'bestvideo+bestaudio/best', '--merge-output-format', 'mp4', '--write-info-json', '-o', '/home/runner/work/ytbe/ytbe/tmp_idel/raw_6NSioUViQCA.%(ext)s', 'https://www.youtube.com/shorts/6NSioUViQCA']'"
     },
     {
       "day": 251,
@@ -152,11 +155,12 @@
       "ig_views": "2,853 YT",
       "ig_views_num": 2853,
       "scheduled_time": "2026-12-25 14:00 UTC",
-      "status": "queued",
+      "status": "unavailable",
       "title": "Villain Jr: The Golden Secret 👑 #Shorts",
       "youtube_id": null,
       "published_url": null,
-      "published_at": null
+      "published_at": null,
+      "error": "Command '['yt-dlp', '--no-warnings', '-f', 'bestvideo+bestaudio/best', '--merge-output-format', 'mp4', '--write-info-json', '-o', '/home/runner/work/ytbe/ytbe/tmp_idel/raw_lM6Kzv1A4Pg.%(ext)s', 'https://www.youtube.com/shorts/lM6Kzv1A4Pg']'"
     },
     {
       "day": 252,
@@ -166,11 +170,12 @@
       "ig_views": "2,627 YT",
       "ig_views_num": 2627,
       "scheduled_time": "2026-12-25 14:00 UTC",
-      "status": "queued",
+      "status": "unavailable",
       "title": "In This Town, Every Stroke Makes You TWICE As Fast 💨 #Shorts",
       "youtube_id": null,
       "published_url": null,
-      "published_at": null
+      "published_at": null,
+      "error": "Command '['yt-dlp', '--no-warnings', '-f', 'bestvideo+bestaudio/best', '--merge-output-format', 'mp4', '--write-info-json', '-o', '/home/runner/work/ytbe/ytbe/tmp_idel/raw_mJK0rUn_aeI.%(ext)s', 'https://www.youtube.com/shorts/mJK0rUn_aeI']'"
     },
     {
       "day": 253,
@@ -180,11 +185,12 @@
       "ig_views": "2,607 YT",
       "ig_views_num": 2607,
       "scheduled_time": "2026-12-25 14:00 UTC",
-      "status": "queued",
+      "status": "unavailable",
       "title": "Villain Jr: The Secret Origin 🚨 #Shorts",
       "youtube_id": null,
       "published_url": null,
-      "published_at": null
+      "published_at": null,
+      "error": "Command '['yt-dlp', '--no-warnings', '-f', 'bestvideo+bestaudio/best', '--merge-output-format', 'mp4', '--write-info-json', '-o', '/home/runner/work/ytbe/ytbe/tmp_idel/raw_--qgSt_AQAk.%(ext)s', 'https://www.youtube.com/shorts/--qgSt_AQAk']'"
     },
     {
       "day": 254,
@@ -194,11 +200,12 @@
       "ig_views": "2,317 YT",
       "ig_views_num": 2317,
       "scheduled_time": "2026-12-25 14:00 UTC",
-      "status": "queued",
+      "status": "unavailable",
       "title": "In This Town, Everyone Lives Inside the Backrooms 🚪👁️ #Shorts",
       "youtube_id": null,
       "published_url": null,
-      "published_at": null
+      "published_at": null,
+      "error": "Command '['yt-dlp', '--no-warnings', '-f', 'bestvideo+bestaudio/best', '--merge-output-format', 'mp4', '--write-info-json', '-o', '/home/runner/work/ytbe/ytbe/tmp_idel/raw_ST6-kZzKlM0.%(ext)s', 'https://www.youtube.com/shorts/ST6-kZzKlM0']'"
     },
     {
       "day": 255,
@@ -208,11 +215,12 @@
       "ig_views": "1,971 YT",
       "ig_views_num": 1971,
       "scheduled_time": "2026-12-25 14:00 UTC",
-      "status": "queued",
+      "status": "unavailable",
       "title": "Everyone Sleepwalks at Night Except Me 😴🌙 #Shorts",
       "youtube_id": null,
       "published_url": null,
-      "published_at": null
+      "published_at": null,
+      "error": "Command '['yt-dlp', '--no-warnings', '-f', 'bestvideo+bestaudio/best', '--merge-output-format', 'mp4', '--write-info-json', '-o', '/home/runner/work/ytbe/ytbe/tmp_idel/raw_BlDc3OUNXV8.%(ext)s', 'https://www.youtube.com/shorts/BlDc3OUNXV8']'"
     },
     {
       "day": 256,
@@ -222,11 +230,12 @@
       "ig_views": "1,751 YT",
       "ig_views_num": 1751,
       "scheduled_time": "2026-12-25 14:00 UTC",
-      "status": "queued",
+      "status": "unavailable",
       "title": "The School Bus With 29 Kids But Only 28 Seats 🚌 #Shorts",
       "youtube_id": null,
       "published_url": null,
-      "published_at": null
+      "published_at": null,
+      "error": "Command '['yt-dlp', '--no-warnings', '-f', 'bestvideo+bestaudio/best', '--merge-output-format', 'mp4', '--write-info-json', '-o', '/home/runner/work/ytbe/ytbe/tmp_idel/raw_uEyb9TthT30.%(ext)s', 'https://www.youtube.com/shorts/uEyb9TthT30']'"
     },
     {
       "day": 257,
@@ -236,11 +245,12 @@
       "ig_views": "1,508 YT",
       "ig_views_num": 1508,
       "scheduled_time": "2026-12-25 14:00 UTC",
-      "status": "queued",
+      "status": "unavailable",
       "title": "What Happened When I Stood On My Tiptoes 👑 #Shorts",
       "youtube_id": null,
       "published_url": null,
-      "published_at": null
+      "published_at": null,
+      "error": "Command '['yt-dlp', '--no-warnings', '-f', 'bestvideo+bestaudio/best', '--merge-output-format', 'mp4', '--write-info-json', '-o', '/home/runner/work/ytbe/ytbe/tmp_idel/raw_618N2_WeXJI.%(ext)s', 'https://www.youtube.com/shorts/618N2_WeXJI']'"
     },
     {
       "day": 6,
@@ -250,6 +260,43 @@
       "ig_views": "4.7m",
       "ig_views_num": 4700000,
       "scheduled_time": "2026-12-25 18:00 UTC",
+      "status": "published",
+      "title": "In this town, no one has ever stepped outside 🦋🚪 #Shorts",
+      "youtube_id": "zMrTIcCRNLg",
+      "published_url": "https://youtube.com/shorts/zMrTIcCRNLg",
+      "published_at": "2026-12-25T19:38:50Z",
+      "ig_caption_snippet": "In this town, no one has ever stepped outside 🦋🚪\nWanna make videos like these? Comment “TUTORIAL” 📩\n#robloxsilo #robloxedit #roblox #robloxanimation #robloxstor",
+      "duration_s": 41.5,
+      "tags_count": 12,
+      "publish_hour_utc": 19,
+      "privacy": "public"
+    },
+    {
+      "day": 258,
+      "source_account": "goopie.yt",
+      "reel_id": "DgOiLtgt3zV",
+      "instagram_url": "https://www.instagram.com/reel/DgOiLtgt3zV/",
+      "ig_views": "4.7m",
+      "ig_views_num": 4700000,
+      "scheduled_time": "2026-12-25 18:00 UTC",
+      "clip_start_s": 41.53,
+      "clip_duration_s": 41.54,
+      "status": "queued",
+      "title": null,
+      "youtube_id": null,
+      "published_url": null,
+      "published_at": null
+    },
+    {
+      "day": 259,
+      "source_account": "goopie.yt",
+      "reel_id": "DgOiLtgt3zV",
+      "instagram_url": "https://www.instagram.com/reel/DgOiLtgt3zV/",
+      "ig_views": "4.7m",
+      "ig_views_num": 4700000,
+      "scheduled_time": "2026-12-25 18:00 UTC",
+      "clip_start_s": 83.07,
+      "clip_duration_s": 41.53,
       "status": "queued",
       "title": null,
       "youtube_id": null,
