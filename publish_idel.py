@@ -14,6 +14,7 @@ import os
 import re
 import sys
 import json
+import math
 import argparse
 import subprocess
 from datetime import datetime, timezone
@@ -237,20 +238,23 @@ def probe_media(video_path):
     return dur, bool(aud_res.stdout.strip())
 
 
-def transform_video(raw_path, reel_id):
-    """Clean 1080x1920 vertical re-encode with subtle transform, stripped metadata, no watermarks."""
-    out_path = os.path.join(TMP_DIR, f"idel_{reel_id}.mp4")
+def transform_video(raw_path, reel_id, start_s=None, duration_s=None):
+    """Clean 1080x1920 vertical re-encode with optional segment slice, stripped metadata, no watermarks."""
+    suffix = f"_s{int(start_s)}" if start_s is not None else ""
+    out_path = os.path.join(TMP_DIR, f"idel_{reel_id}{suffix}.mp4")
     dur, has_audio = probe_media(raw_path)
     vf = (
         "scale=1080:1920:force_original_aspect_ratio=increase,"
         "crop=1080:1920,"
         "eq=contrast=1.03:saturation=1.05"
     )
-    cmd = [
-        "ffmpeg", "-y", "-i", raw_path,
-        "-map_metadata", "-1",
-        "-vf", vf,
-    ]
+    cmd = ["ffmpeg", "-y"]
+    if start_s is not None:
+        cmd.extend(["-ss", f"{start_s:.2f}"])
+    cmd.extend(["-i", raw_path])
+    if duration_s is not None:
+        cmd.extend(["-t", f"{duration_s:.2f}"])
+    cmd.extend(["-map_metadata", "-1", "-vf", vf])
     if has_audio:
         cmd.extend(["-af", "atempo=1.02", "-c:a", "aac", "-b:a", "128k", "-ar", "44100"])
     else:
@@ -358,13 +362,43 @@ def main():
         try:
             raw_mp4, caption = download_reel_anonymous(url, reel_id)
             raw_dur, _ = probe_media(raw_mp4)
-            if raw_dur > MAX_SHORT_DURATION_S or (0 < raw_dur < MIN_SHORT_DURATION_S):
-                raise ValueError(
-                    f"Duration {raw_dur}s outside winning Shorts window ({int(MIN_SHORT_DURATION_S)}-{int(MAX_SHORT_DURATION_S)}s)"
-                )
+            if 0 < raw_dur < MIN_SHORT_DURATION_S:
+                raise ValueError(f"Duration {raw_dur}s too short (<{int(MIN_SHORT_DURATION_S)}s)")
+
+            # If reel is longer than 65s, cleanly slice into 2-3 standalone Shorts (NO 'Part' labels!)
+            start_s = entry.get("clip_start_s")
+            seg_dur = entry.get("clip_duration_s")
+            if start_s is None and raw_dur > MAX_SHORT_DURATION_S:
+                n_cuts = min(3, max(2, math.ceil(raw_dur / 55.0)))
+                seg_len = round(raw_dur / n_cuts, 2)
+                start_s = 0.0
+                seg_dur = seg_len
+                print(f"[SLICE] Long reel ({raw_dur}s) -> cutting into {n_cuts} standalone Shorts (~{seg_len}s each, no Part labels).")
+                insert_pos = schedule.index(entry) + 1
+                next_day = max((x.get("day", 0) for x in schedule), default=day_num) + 1
+                for ci in range(1, n_cuts):
+                    slice_entry = {
+                        "day": next_day + (ci - 1),
+                        "source_account": entry.get("source_account"),
+                        "reel_id": reel_id,
+                        "instagram_url": url,
+                        "ig_views": entry.get("ig_views"),
+                        "ig_views_num": entry.get("ig_views_num"),
+                        "scheduled_time": entry.get("scheduled_time"),
+                        "clip_start_s": round(ci * seg_len, 2),
+                        "clip_duration_s": seg_len,
+                        "status": "queued",
+                        "title": None,
+                        "youtube_id": None,
+                        "published_url": None,
+                        "published_at": None,
+                    }
+                    schedule.insert(insert_pos + (ci - 1), slice_entry)
+                manifest["total_days"] = len(schedule)
+
             title = entry.get("title") or clean_ig_title(caption, day_num=day_num, used_titles=used_titles)
             description = build_seo_description(title)
-            out_mp4, out_dur = transform_video(raw_mp4, reel_id)
+            out_mp4, out_dur = transform_video(raw_mp4, reel_id, start_s=start_s, duration_s=seg_dur)
             v_id, v_url = upload_short(yt, out_mp4, title, description, DEFAULT_TAGS, privacy=args.privacy)
             now_dt = datetime.now(timezone.utc)
             entry["title"] = title
