@@ -2,8 +2,8 @@ name: Daily Shorts Publisher (YouTube)
 
 on:
   schedule:
-    # Daily upload at 22:00 UTC (03:30 IST — 4h after IDEL ANIMATIONS, US evening prime window)
-    - cron: '0 22 * * *'
+    # Scheduled 18:00 UTC to absorb ~4h GitHub Actions cron jitter and land in 22:00-23:00 UTC (03:30-04:30 IST)
+    - cron: '0 18 * * *'
   workflow_dispatch:
     inputs:
       day:

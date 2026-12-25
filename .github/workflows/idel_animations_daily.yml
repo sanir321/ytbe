@@ -1,9 +1,9 @@
 name: IDEL ANIMATIONS Daily Shorts Publisher
 
 on:
-  # Daily auto-upload at 18:00 UTC (23:30 IST — exact #1 ROBLOX OING winner hour, US prime window)
+  # Scheduled 14:00 UTC to absorb ~4h GitHub Actions cron jitter and land in 18:00-19:30 UTC (23:30-01:00 IST)
   schedule:
-    - cron: '0 18 * * *'
+    - cron: '0 14 * * *'
   workflow_dispatch:
     inputs:
       day:

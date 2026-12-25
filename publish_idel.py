@@ -70,6 +70,9 @@ SPAM_PATTERNS = [
     r"\(?\s*part\s*\d+(?:\s*/\s*\d+|\s*finale)?\s*\)?",
 ]
 
+MAX_SHORT_DURATION_S = 65.0
+MIN_SHORT_DURATION_S = 15.0
+
 FALLBACK_HOOKS = [
     "In This Town, One Rule Changes Everything",
     "In This Town, Nobody Breaks This One Rule",
@@ -144,6 +147,8 @@ def clean_ig_title(raw_caption, day_num=1, used_titles=None):
     lines = [ln.strip() for ln in text.splitlines() if ln.strip()]
     hook = lines[0] if lines else ""
 
+    # Use only the first clean clause before a pipe or double-space divider
+    hook = re.split(r"\s*\|\s*", hook, maxsplit=1)[0]
     for pat in SPAM_PATTERNS:
         hook = re.sub(pat, "", hook, flags=re.IGNORECASE)
     hook = re.sub(r"\s+", " ", hook).strip(" -–—|:.,;!\"'")
@@ -352,6 +357,11 @@ def main():
         out_mp4 = None
         try:
             raw_mp4, caption = download_reel_anonymous(url, reel_id)
+            raw_dur, _ = probe_media(raw_mp4)
+            if raw_dur > MAX_SHORT_DURATION_S or (0 < raw_dur < MIN_SHORT_DURATION_S):
+                raise ValueError(
+                    f"Duration {raw_dur}s outside winning Shorts window ({int(MIN_SHORT_DURATION_S)}-{int(MAX_SHORT_DURATION_S)}s)"
+                )
             title = entry.get("title") or clean_ig_title(caption, day_num=day_num, used_titles=used_titles)
             description = build_seo_description(title)
             out_mp4, out_dur = transform_video(raw_mp4, reel_id)
