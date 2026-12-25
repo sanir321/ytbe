@@ -238,6 +238,42 @@ def probe_media(video_path):
     return dur, bool(aud_res.stdout.strip())
 
 
+def find_silence_points(video_path, noise_db="-32dB", min_dur=0.25):
+    """Detect silence midpoints via ffmpeg silencedetect so cuts never land mid-word."""
+    cmd = [
+        "ffmpeg", "-i", video_path,
+        "-af", f"silencedetect=noise={noise_db}:d={min_dur}",
+        "-f", "null", "-",
+    ]
+    res = subprocess.run(cmd, capture_output=True, text=True)
+    points = []
+    start = None
+    for line in (res.stderr or "").splitlines():
+        ms = re.search(r"silence_start:\s*([0-9.]+)", line)
+        me = re.search(r"silence_end:\s*([0-9.]+)", line)
+        if ms:
+            start = float(ms.group(1))
+        elif me and start is not None:
+            end = float(me.group(1))
+            points.append(round((start + end) / 2.0, 2))
+            start = None
+    return points
+
+
+def compute_smart_cuts(raw_path, raw_dur, target_len=40.0, max_cuts=3):
+    """Return list of (start_s, duration_s) tuples snapped to natural pauses."""
+    n_cuts = min(max_cuts, max(2, math.ceil(raw_dur / target_len)))
+    ideal = [raw_dur * i / n_cuts for i in range(1, n_cuts)]
+    silences = find_silence_points(raw_path)
+    boundaries = [0.0]
+    for t in ideal:
+        near = [p for p in silences if abs(p - t) <= 6.0 and p > boundaries[-1] + 15.0 and p < raw_dur - 15.0]
+        snap = min(near, key=lambda p: abs(p - t)) if near else round(t, 2)
+        boundaries.append(snap)
+    boundaries.append(round(raw_dur, 2))
+    return [(round(boundaries[i], 2), round(boundaries[i + 1] - boundaries[i], 2)) for i in range(len(boundaries) - 1)]
+
+
 def transform_video(raw_path, reel_id, start_s=None, duration_s=None):
     """Clean 1080x1920 vertical re-encode with optional segment slice, stripped metadata, no watermarks."""
     suffix = f"_s{int(start_s)}" if start_s is not None else ""
@@ -256,7 +292,11 @@ def transform_video(raw_path, reel_id, start_s=None, duration_s=None):
         cmd.extend(["-t", f"{duration_s:.2f}"])
     cmd.extend(["-map_metadata", "-1", "-vf", vf])
     if has_audio:
-        cmd.extend(["-af", "atempo=1.02", "-c:a", "aac", "-b:a", "128k", "-ar", "44100"])
+        af = (
+            "atempo=1.02,"
+            "areverse,silenceremove=start_periods=1:start_threshold=-40dB:start_silence=0.15,areverse"
+        )
+        cmd.extend(["-af", af, "-c:a", "aac", "-b:a", "128k", "-ar", "44100"])
     else:
         cmd.extend(["-an"])
     cmd.extend([
@@ -369,14 +409,12 @@ def main():
             start_s = entry.get("clip_start_s")
             seg_dur = entry.get("clip_duration_s")
             if start_s is None and raw_dur > MAX_SHORT_DURATION_S:
-                n_cuts = min(3, max(2, math.ceil(raw_dur / 55.0)))
-                seg_len = round(raw_dur / n_cuts, 2)
-                start_s = 0.0
-                seg_dur = seg_len
-                print(f"[SLICE] Long reel ({raw_dur}s) -> cutting into {n_cuts} standalone Shorts (~{seg_len}s each, no Part labels).")
+                cuts = compute_smart_cuts(raw_mp4, raw_dur, target_len=40.0, max_cuts=3)
+                start_s, seg_dur = cuts[0]
+                print(f"[SLICE] Long reel ({raw_dur}s) -> {len(cuts)} silence-snapped standalone Shorts: {cuts}")
                 insert_pos = schedule.index(entry) + 1
                 next_day = max((x.get("day", 0) for x in schedule), default=day_num) + 1
-                for ci in range(1, n_cuts):
+                for ci, (cs, cd) in enumerate(cuts[1:], start=1):
                     slice_entry = {
                         "day": next_day + (ci - 1),
                         "source_account": entry.get("source_account"),
@@ -385,8 +423,8 @@ def main():
                         "ig_views": entry.get("ig_views"),
                         "ig_views_num": entry.get("ig_views_num"),
                         "scheduled_time": entry.get("scheduled_time"),
-                        "clip_start_s": round(ci * seg_len, 2),
-                        "clip_duration_s": seg_len,
+                        "clip_start_s": cs,
+                        "clip_duration_s": cd,
                         "status": "queued",
                         "title": None,
                         "youtube_id": None,
