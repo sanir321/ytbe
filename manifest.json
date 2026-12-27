@@ -876,11 +876,16 @@
       "scheduled_time": "2026-12-25 22:00 UTC",
       "clip_start_s": 48.8,
       "clip_duration_s": 48.8,
-      "status": "queued",
-      "title": null,
-      "youtube_id": null,
-      "published_url": null,
-      "published_at": null
+      "status": "published",
+      "title": "In This Town, Nobody Breaks This Secret Rule #217 #Shorts",
+      "youtube_id": "3KLx3M2XCwA",
+      "published_url": "https://youtube.com/shorts/3KLx3M2XCwA",
+      "published_at": "2026-12-27T21:58:30Z",
+      "ig_caption_snippet": "In This Town, Everything Is Normal! 🏡 Want to make AI Roblox videos? Comment „TUTORIAL“!\n\n#roblox #robloxstories #robloxanimation",
+      "duration_s": 48.8,
+      "tags_count": 12,
+      "publish_hour_utc": 21,
+      "privacy": "public"
     },
     {
       "day": 218,
