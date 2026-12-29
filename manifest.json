@@ -896,11 +896,16 @@
       "scheduled_time": "2026-12-25 22:00 UTC",
       "clip_start_s": 97.6,
       "clip_duration_s": 48.8,
-      "status": "queued",
-      "title": null,
-      "youtube_id": null,
-      "published_url": null,
-      "published_at": null
+      "status": "published",
+      "title": "What Happens If You Break This Town's Rule? #218 #Shorts",
+      "youtube_id": "eGn7Evi6rqI",
+      "published_url": "https://youtube.com/shorts/eGn7Evi6rqI",
+      "published_at": "2026-12-29T01:35:52Z",
+      "ig_caption_snippet": "In This Town, Everything Is Normal! 🏡 Want to make AI Roblox videos? Comment „TUTORIAL“!\n\n#roblox #robloxstories #robloxanimation",
+      "duration_s": 48.8,
+      "tags_count": 12,
+      "publish_hour_utc": 1,
+      "privacy": "public"
     },
     {
       "day": 35,
