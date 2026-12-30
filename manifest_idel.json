@@ -363,11 +363,16 @@
       "scheduled_time": "2026-12-26 18:00 UTC",
       "clip_start_s": 83.8,
       "clip_duration_s": 41.9,
-      "status": "queued",
-      "title": null,
-      "youtube_id": null,
-      "published_url": null,
-      "published_at": null
+      "status": "published",
+      "title": "In This Town, One Rule Changes Everything #261 #Shorts",
+      "youtube_id": "oYOczYh6q3U",
+      "published_url": "https://youtube.com/shorts/oYOczYh6q3U",
+      "published_at": "2026-12-30T23:32:43Z",
+      "ig_caption_snippet": "In this town, everyone is aura farming💀 Want to make Roblox AI videos? Comment „TUTORIAL“ \n\n#robloxanimation #roblox #robloxstories #robloxdojo #aurafarming",
+      "duration_s": 41.9,
+      "tags_count": 12,
+      "publish_hour_utc": 23,
+      "privacy": "public"
     },
     {
       "day": 8,
