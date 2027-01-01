@@ -403,11 +403,16 @@
       "scheduled_time": "2026-12-27 18:00 UTC",
       "clip_start_s": 39.58,
       "clip_duration_s": 31.29,
-      "status": "queued",
-      "title": null,
-      "youtube_id": null,
-      "published_url": null,
-      "published_at": null
+      "status": "published",
+      "title": "In This Town, Nobody Breaks This One Rule #262 #Shorts",
+      "youtube_id": "uMUAnD9vS54",
+      "published_url": "https://youtube.com/shorts/uMUAnD9vS54",
+      "published_at": "2027-01-01T21:12:17Z",
+      "ig_caption_snippet": "In this town, the Aura Stone shows every kid's aura. I touched it and nothing happened. Then noon went dark.\n\nColdest moment? A) the prince's aura bowing B) not",
+      "duration_s": 31.3,
+      "tags_count": 12,
+      "publish_hour_utc": 21,
+      "privacy": "public"
     },
     {
       "day": 263,
